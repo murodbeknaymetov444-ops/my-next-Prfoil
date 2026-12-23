@@ -1,0 +1,13 @@
+{
+  "name": "naymetov-portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "NAYMETOV — premium frontend developer portfolio (React + Vite, UZ / RU / EN)",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "start": "node server.js"
+  }
+}
