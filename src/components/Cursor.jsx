@@ -19,7 +19,7 @@ export default function Cursor() {
   const dotY = useSpring(y, DOT_SPRING)
 
   useEffect(() => {
-    if (!fine) return undefined
+    if (!fine || reduce) return undefined
     const root = document.documentElement
     root.classList.add('has-cursor')
 
@@ -47,7 +47,7 @@ export default function Cursor() {
       document.removeEventListener('pointerover', onOver)
       document.documentElement.removeEventListener('pointerleave', onLeave)
     }
-  }, [fine, x, y])
+  }, [fine, reduce, x, y])
 
   if (!fine || reduce) return null
 
