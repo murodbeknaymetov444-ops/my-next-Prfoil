@@ -1,5 +1,5 @@
 import { createServer } from 'node:http'
-import { createReadStream, existsSync, statSync } from 'node:fs'
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { extname, join, normalize, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
@@ -38,13 +38,15 @@ function sendFile(req, res, filePath) {
   }
 
   const acceptEncoding = req.headers['accept-encoding'] || ''
-  if (COMPRESSIBLE.has(ext) && acceptEncoding.includes('gzip')) {
+  const canCompress = COMPRESSIBLE.has(ext) && acceptEncoding.includes('gzip') && stats.size > 1024
+
+  if (canCompress) {
+    const body = gzipSync(readFileSync(filePath))
     headers['Content-Encoding'] = 'gzip'
     headers['Vary'] = 'Accept-Encoding'
+    headers['Content-Length'] = body.length
     res.writeHead(200, headers)
-    if (req.method === 'HEAD') return res.end()
-    res.end(gzipSync(createReadStream ? requireBuffer(filePath) : Buffer.alloc(0)))
-    return
+    return res.end(req.method === 'HEAD' ? undefined : body)
   }
 
   headers['Content-Length'] = stats.size
@@ -53,16 +55,7 @@ function sendFile(req, res, filePath) {
   createReadStream(filePath).pipe(res)
 }
 
-let readFileSync
-import('node:fs').then((fs) => {
-  readFileSync = fs.readFileSync
-})
-
-function requireBuffer(filePath) {
-  return readFileSync ? readFileSync(filePath) : Buffer.alloc(0)
-}
-
-const server = createServer(async (req, res) => {
+const server = createServer((req, res) => {
   try {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.writeHead(405, { Allow: 'GET, HEAD' })
