@@ -62,7 +62,7 @@ export default function Hero({ ready }) {
             animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
             transition={{ duration: 0.7, ease: EASE, delay: 0.3 }}
           >
-            {t.hero.badge} — 2026
+            {t.hero.badge} — {new Date().getFullYear()}
           </motion.span>
         </div>
 
